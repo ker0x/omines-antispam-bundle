@@ -19,6 +19,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -63,6 +64,17 @@ class RateLimiterTest extends KernelTestCase
 
         self::assertFalse($invalid->isValid());
         self::assertCount(0, $valid->getErrors(true));
+    }
+
+    public function testPostSubmitRunsAfterFormValidation(): void
+    {
+        $events = FormProfileSubscriber::getSubscribedEvents();
+
+        $postSubmit = $events[FormEvents::POST_SUBMIT];
+
+        self::assertIsArray($postSubmit);
+        self::assertSame('onPostSubmit', $postSubmit[0]);
+        self::assertLessThan(0, $postSubmit[1]);
     }
 
     public function testEveryLimiterInCompoundMustAccept(): void
